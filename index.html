@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚽ Gerador de Banners - Futebol Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Black', 'Impact', sans-serif;
+            background: #0a0e1a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image: radial-gradient(circle at 20% 30%, #1a2a3a 0%, #0a0e1a 90%);
+        }
+
+        h2 {
+            color: #f0e6a0;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            font-size: 28px;
+            margin-bottom: 25px;
+            text-shadow: 0 0 20px rgba(240, 230, 160, 0.3);
+            border-bottom: 3px solid #f0e6a0;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            max-width: 1200px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Painel de controle com vidro fosco */
+        .panel {
+            background: rgba(20, 30, 45, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 28px 22px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 215, 100, 0.25);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(240, 230, 160, 0.1) inset;
+            flex: 1;
+            min-width: 300px;
+            max-width: 420px;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .panel label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #d4c28a;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group input[type="text"],
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(10, 14, 26, 0.7);
+            border: 2px solid #3a4a5e;
+            border-radius: 16px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s;
+            outline: none;
+            backdrop-filter: blur(4px);
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group select:focus {
+            border-color: #f0e6a0;
+            box-shadow: 0 0 20px rgba(240, 230, 160, 0.2);
+        }
+
+        .color-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .color-row input[type="color"] {
+            width: 100%;
+            height: 48px;
+            border: 2px solid #3a4a5e;
+            border-radius: 30px;
+            cursor: pointer;
+            background: transparent;
+            padding: 2px;
+        }
+
+        .color-row input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        .color-row input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 30px;
+        }
+
+        .btn-download {
+            background: linear-gradient(145deg, #f0e6a0, #d4b87a);
+            color: #0a0e1a;
+            border: none;
+            padding: 18px 20px;
+            font-size: 20px;
+            font-weight: 900;
+            text-transform: uppercase;
+            border-radius: 40px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+            box-shadow: 0 10px 30px rgba(240, 230, 160, 0.3);
+            transition: all 0.25s;
+            letter-spacing: 3px;
+        }
+
+        .btn-download:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 40px rgba(240, 230, 160, 0.5);
+            background: linear-gradient(145deg, #fff2b0, #e0c88a);
+        }
+
+        .preview-area {
+            flex: 1.3;
+            min-width: 360px;
+            max-width: 780px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 14, 26, 0.4);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 20px;
+            border: 1px solid rgba(255, 215, 100, 0.15);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.8);
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(240, 230, 160, 0.2);
+            background: #0b111f;
+            display: block;
+            transition: filter 0.3s;
+        }
+
+        canvas:hover {
+            filter: drop-shadow(0 0 25px rgba(240, 230, 160, 0.1));
+        }
+
+        /* selo de qualidade */
+        .badge-pro {
+            margin-top: 15px;
+            color: #7a8a9e;
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        @media (max-width: 700px) {
+            .panel { min-width: 100%; }
+            .preview-area { min-width: 100%; }
+            h2 { font-size: 20px; letter-spacing: 3px; }
+        }
+    </style>
+</head>
+<body>
+    <h2>⚡ BANNER PRO ⚡</h2>
+    <div class="container">
+        <!-- Painel de Controle -->
+        <div class="panel">
+            <div class="form-group">
+                <label>🏆 Título (Campeonato/Canal)</label>
+                <input type="text" id="txtTop" value="LIGA DOS CAMPEÕES" />
+            </div>
+            <div class="form-group">
+                <label>⚔️ Confronto (Time A vs Time B)</label>
+                <input type="text" id="txtMatch" value="REAL MADRID VS BAYERN" />
+            </div>
+            <div class="form-group">
+                <label>⏱️ Subtítulo / Chamada</label>
+                <input type="text" id="txtSub" value="HOJE 21:45 • AO VIVO" />
+            </div>
+            <div class="form-group">
+                <label>🎨 Cores (Topo / Jogo / Sub)</label>
+                <div class="color-row">
+                    <input type="color" id="colTop" value="#f0e6a0" />
+                    <input type="color" id="colMatch" value="#ffffff" />
+                    <input type="color" id="colSub" value="#8ecae6" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>🖼️ URL Imagem de Fundo (Estádio)</label>
+                <input type="text" id="bgUrl" value="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=850&auto=format&fit=crop" placeholder="Link da imagem" />
+            </div>
+            <button class="btn-download" id="btnDownload">⬇️ BAIXAR BANNER</button>
+        </div>
+
+        <!-- Pré-visualização com Canvas -->
+        <div class="preview-area">
+            <canvas id="footballCanvas" width="1000" height="560"></canvas>
+            <div class="badge-pro">✦ EDIÇÃO PREMIUM ✦</div>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            const canvas = document.getElementById('footballCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // elementos do DOM
+            const txtTop = document.getElementById('txtTop');
+            const txtMatch = document.getElementById('txtMatch');
+            const txtSub = document.getElementById('txtSub');
+            const colTop = document.getElementById('colTop');
+            const colMatch = document.getElementById('colMatch');
+            const colSub = document.getElementById('colSub');
+            const bgUrl = document.getElementById('bgUrl');
+            const btnDownload = document.getElementById('btnDownload');
+
+            // Imagem de fundo com crossOrigin
+            let bgImage = new Image();
+            bgImage.crossOrigin = "anonymous";
+
+            // ========== EFEITOS ANIMADOS NO FUNDO ==========
+            // Partículas flutuantes (estádio / confetes minimalistas)
+            let particles = [];
+            const NUM_PARTICLES = 35;
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < NUM_PARTICLES; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        radius: 1.5 + Math.random() * 4,
+                        speedX: (Math.random() - 0.5) * 0.4,
+                        speedY: (Math.random() - 0.5) * 0.4 + 0.1,
+                        opacity: 0.2 + Math.random() * 0.5,
+                        color: `hsla(${40 + Math.random() * 30}, 80%, 70%, 0.6)`
+                    });
+                }
+            }
+            initParticles();
+
+            // Atualiza partículas (animação)
+            function updateParticles() {
+                for (let p of particles) {
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    if (p.x < 0) p.x = canvas.width;
+                    if (p.x > canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = canvas.height;
+                    if (p.y > canvas.height) p.y = 0;
+                }
+            }
+
+            // Desenha partículas sobre o fundo (efeito sutil)
+            function drawParticles() {
+                for (let p of particles) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = 'rgba(255, 215, 100, 0.2)';
+                    ctx.shadowBlur = 12;
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0; // reset
+            }
+
+            // ========== FUNÇÃO PRINCIPAL DE DESENHO ==========
+            function drawFootballBanner() {
+                // 1. Fundo escuro base
+                ctx.fillStyle = "#0b111f";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // 2. Desenha a imagem de fundo (estádio) se disponível
+                let imgLoaded = false;
+                if (bgUrl.value.trim() !== "") {
+                    // Se a URL mudou, atualiza a src
+                    if (bgImage.src !== bgUrl.value) {
+                        bgImage.src = bgUrl.value;
+                    }
+                    if (bgImage.complete && bgImage.naturalWidth > 0) {
+                        ctx.drawImage(bgImage, 0, 0, canvas.width, canvas.height);
+                        imgLoaded = true;
+                    }
+                }
+
+                // Se não carregou imagem, usa gradiente dinâmico + linhas de estádio estilizadas
+                if (!imgLoaded) {
+                    // Gradiente de fundo "estádio noturno"
+                    let grd = ctx.createRadialGradient(300, 200, 100, 600, 300, 800);
+                    grd.addColorStop(0, '#1a2a40');
+                    grd.addColorStop(0.7, '#0a0e1a');
+                    grd.addColorStop(1, '#03050a');
+                    ctx.fillStyle = grd;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // Linhas de campo (efeito decorativo)
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(255, 215, 100, 0.08)';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([15, 25]);
+                    ctx.beginPath();
+                    ctx.moveTo(0, canvas.height/2);
+                    ctx.lineTo(canvas.width, canvas.height/2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 3. Sobreposição com gradiente escuro (para contraste das letras)
+                let overlay = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                overlay.addColorStop(0, 'rgba(5, 10, 20, 0.75)');
+                overlay.addColorStop(0.45, 'rgba(5, 10, 20, 0.4)');
+                overlay.addColorStop(0.7, 'rgba(5, 10, 20, 0.6)');
+                overlay.addColorStop(1, 'rgba(5, 10, 20, 0.85)');
+                ctx.fillStyle = overlay;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // 4. PARTÍCULAS ANIMADAS (efeito de luzes no estádio)
+                updateParticles();
+                drawParticles();
+
+                // 5. Configurações de texto
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+                ctx.shadowBlur = 16;
+
+                // ----- TÍTULO SUPERIOR (Campeonato) -----
+                ctx.font = "italic 900 38px 'Arial Black', 'Impact', sans-serif";
+                ctx.shadowBlur = 20;
+                ctx.fillStyle = colTop.value;
+                ctx.fillText(txtTop.value.toUpperCase(), canvas.width/2, 90);
+
+                // Linha decorativa dourada
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#f0e6a0';
+                ctx.fillRect(canvas.width/2 - 130, 120, 260, 3);
+                ctx.shadowBlur = 16;
+
+                // ----- CONFRONTO CENTRAL (Time A vs Time B) com estilo de placar -----
+                let matchText = txtMatch.value.toUpperCase();
+                ctx.font = "900 58px 'Arial Black', 'Impact', sans-serif";
+                ctx.shadowBlur = 28;
+                ctx.fillStyle = colMatch.value;
+                ctx.shadowColor = "rgba(0,0,0,0.9)";
+
+                // Sombra extra para destaque
+                ctx.shadowBlur = 35;
+                ctx.fillText(matchText, canvas.width/2, canvas.height/2 - 5);
+
+                // Pequeno detalhe: traço lateral (efeito "versus")
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = 'rgba(255, 215, 100, 0.15)';
+                ctx.fillRect(canvas.width/2 - 150, canvas.height/2 - 40, 300, 2);
+                ctx.fillRect(canvas.width/2 - 150, canvas.height/2 + 38, 300, 2);
+                ctx.shadowBlur = 16;
+
+                // ----- SUBTÍTULO (Horário / chamada) com badge escuro -----
+                ctx.font = "bold 26px 'Segoe UI', 'Arial', sans-serif";
+                ctx.shadowBlur = 12;
+
+                // Badge de fundo para o subtítulo
+                const subText = txtSub.value.toUpperCase();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+                ctx.beginPath();
+                ctx.roundRect(canvas.width/2 - 220, canvas.height - 100, 440, 54, 30);
+                ctx.fill();
+
+                // Borda sutil
+                ctx.strokeStyle = 'rgba(240, 230, 160, 0.25)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(canvas.width/2 - 220, canvas.height - 100, 440, 54, 30);
+                ctx.stroke();
+
+                ctx.shadowBlur = 12;
+                ctx.fillStyle = colSub.value;
+                ctx.fillText(subText, canvas.width/2, canvas.height - 73);
+
+                // 6. Efeito de brilho central suave (luz de estádio)
+                const glow = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 20, canvas.width/2, canvas.height/2, 350);
+                glow.addColorStop(0, 'rgba(255, 215, 100, 0.04)');
+                glow.addColorStop(1, 'rgba(255, 215, 100, 0)');
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // reseta sombra
+                ctx.shadowBlur = 0;
+                ctx.shadowColor = 'transparent';
+            }
+
+            // polyfill para roundRect (caso não exista)
+            if (!CanvasRenderingContext2D.prototype.roundRect) {
+                CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                    if (r > w/2) r = w/2;
+                    if (r > h/2) r = h/2;
+                    this.moveTo(x + r, y);
+                    this.lineTo(x + w - r, y);
+                    this.quadraticCurveTo(x + w, y, x + w, y + r);
+                    this.lineTo(x + w, y + h - r);
+                    this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                    this.lineTo(x + r, y + h);
+                    this.quadraticCurveTo(x, y + h, x, y + h - r);
+                    this.lineTo(x, y + r);
+                    this.quadraticCurveTo(x, y, x + r, y);
+                    this.closePath();
+                    return this;
+                };
+            }
+
+            // ========== EVENTOS PARA ATUALIZAÇÃO AUTOMÁTICA ==========
+            const inputs = [txtTop, txtMatch, txtSub, colTop, colMatch, colSub];
+            inputs.forEach(input => input.addEventListener('input', drawFootballBanner));
+
+            // Carregamento da imagem de fundo
+            bgUrl.addEventListener('change', function() {
+                if (this.value.trim() !== '') {
+                    bgImage.src = this.value;
+                } else {
+                    bgImage.src = '';
+                }
+            });
+
+            bgImage.onload = function() {
+                drawFootballBanner();
+            };
+
+            bgImage.onerror = function() {
+                // tenta usar uma imagem padrão do estádio via unsplash (caso a URL falhe)
+                if (bgUrl.value.trim() !== '' && !bgUrl.value.includes('unsplash')) {
+                    bgUrl.value = 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=850&auto=format&fit=crop';
+                    bgImage.src = bgUrl.value;
+                } else {
+                    drawFootballBanner();
+                }
+            };
+
+            // Ao carregar a página
+            window.addEventListener('load', function() {
+                // Se o campo bgUrl estiver vazio, coloca a imagem padrão
+                if (bgUrl.value.trim() === '') {
+                    bgUrl.value = 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=850&auto=format&fit=crop';
+                }
+                bgImage.src = bgUrl.value;
+                // inicia animação com requestAnimationFrame (para partículas)
+                function animate() {
+                    drawFootballBanner();
+                    requestAnimationFrame(animate);
+                }
+                // Usamos um loop contínuo para as partículas se moverem
+                // Mas chamamos drawFootballBanner já que partículas estão dentro
+                animate();
+            });
+
+            // ========== DOWNLOAD ==========
+            btnDownload.addEventListener('click', function() {
+                // Para garantir que o canvas esteja atualizado com as partículas no frame atual
+                drawFootballBanner();
+                const link = document.createElement('a');
+                const nomeMatch = txtMatch.value.trim() !== '' ? txtMatch.value.replace(/\s+/g, '-') : 'banner';
+                link.download = `banner-${nomeMatch}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+
+        })();
+    </script>
+</body>
+</html>
